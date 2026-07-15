@@ -1,0 +1,7 @@
+.next/
+node_modules/
+.env.local
+data/geofeed-db.json
+data/geofeed-db.json.tmp
+npm-debug.log*
+*.tsbuildinfo

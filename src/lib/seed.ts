@@ -1,0 +1,232 @@
+import { hashPassword } from "@/lib/password";
+import type { Database } from "@/lib/types";
+
+const now = "2026-07-14T00:00:00.000Z";
+
+export function createSeedDatabase(): Database {
+  return {
+    nextPublicFeedId: 5,
+    users: [
+      {
+        id: "user-alex",
+        name: "Alex Morgan",
+        email: "alex@atlasnet.example",
+        passwordHash: hashPassword("demo1234"),
+        role: "user",
+        feedLimit: 3,
+        createdAt: now,
+      },
+      {
+        id: "user-admin",
+        name: "Nora Chen",
+        email: "admin@atlasfeed.local",
+        passwordHash: hashPassword("admin1234"),
+        role: "admin",
+        feedLimit: 5,
+        createdAt: now,
+      },
+      {
+        id: "user-maya",
+        name: "Maya Patel",
+        email: "maya@northstar.example",
+        passwordHash: hashPassword("demo1234"),
+        role: "user",
+        feedLimit: 1,
+        createdAt: now,
+      },
+    ],
+    feeds: [
+      {
+        id: "feed-alex-primary",
+        publicId: "1",
+        ownerId: "user-alex",
+        name: "Primary geofeed",
+        description: "Global production announcements",
+        enabled: true,
+        allowPlatformUrl: false,
+        domain: "geo.atlasnet.example",
+        domainVerified: true,
+        domainVerificationToken: "atlasfeed-demo-domain-token",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "feed-alex-apac",
+        publicId: "2",
+        ownerId: "user-alex",
+        name: "APAC edge",
+        description: "Regional edge network locations",
+        enabled: true,
+        allowPlatformUrl: true,
+        domain: null,
+        domainVerified: false,
+        domainVerificationToken: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "feed-admin-primary",
+        publicId: "3",
+        ownerId: "user-admin",
+        name: "Primary geofeed",
+        description: "Default geofeed",
+        enabled: true,
+        allowPlatformUrl: true,
+        domain: null,
+        domainVerified: false,
+        domainVerificationToken: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "feed-maya-primary",
+        publicId: "4",
+        ownerId: "user-maya",
+        name: "Primary geofeed",
+        description: "Default geofeed",
+        enabled: true,
+        allowPlatformUrl: true,
+        domain: null,
+        domainVerified: false,
+        domainVerificationToken: null,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
+    resources: [
+      {
+        id: "resource-alex-v6",
+        ownerId: "user-alex",
+        prefix: "2a14:7586:6000::/48",
+        label: "AtlasNet global IPv6",
+        rir: "RIPE NCC",
+        verification: "verified",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "resource-alex-v4",
+        ownerId: "user-alex",
+        prefix: "203.0.113.0/24",
+        label: "Documentation edge block",
+        rir: "APNIC",
+        verification: "pending",
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "resource-maya-v4",
+        ownerId: "user-maya",
+        prefix: "198.51.100.0/24",
+        label: "Northstar transit",
+        rir: "ARIN",
+        verification: "pending",
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
+    records: [
+      {
+        id: "record-alex-san-jose",
+        ownerId: "user-alex",
+        resourceId: "resource-alex-v6",
+        prefix: "2a14:7586:6000::/56",
+        countryCode: "US",
+        regionCode: "US-CA",
+        city: "San Jose",
+        postalCode: "95113",
+        feedIds: ["feed-alex-primary", "feed-alex-apac"],
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "record-alex-tokyo",
+        ownerId: "user-alex",
+        resourceId: "resource-alex-v6",
+        prefix: "2a14:7586:6000:100::/56",
+        countryCode: "JP",
+        regionCode: "JP-13",
+        city: "Tokyo",
+        postalCode: "100-0001",
+        feedIds: ["feed-alex-primary", "feed-alex-apac"],
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "record-alex-singapore",
+        ownerId: "user-alex",
+        resourceId: "resource-alex-v6",
+        prefix: "2a14:7586:6000:200::/56",
+        countryCode: "SG",
+        regionCode: "SG-01",
+        city: "Singapore",
+        postalCode: "018956",
+        feedIds: ["feed-alex-primary", "feed-alex-apac"],
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+      {
+        id: "record-alex-frankfurt",
+        ownerId: "user-alex",
+        resourceId: "resource-alex-v6",
+        prefix: "2a14:7586:6000:300::/56",
+        countryCode: "DE",
+        regionCode: "DE-HE",
+        city: "Frankfurt am Main",
+        postalCode: "60311",
+        feedIds: ["feed-alex-primary"],
+        active: true,
+        createdAt: now,
+        updatedAt: now,
+      },
+    ],
+  };
+}
+
+export function createProductionDatabase(): Database {
+  const name = process.env.BOOTSTRAP_ADMIN_NAME?.trim() || "AtlasFeed Administrator";
+  const email = process.env.BOOTSTRAP_ADMIN_EMAIL?.trim().toLowerCase();
+  const password = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+  if (!email || !password || password.length < 12) {
+    throw new Error(
+      "Set BOOTSTRAP_ADMIN_EMAIL and a BOOTSTRAP_ADMIN_PASSWORD of at least 12 characters before first production startup.",
+    );
+  }
+
+  const timestamp = new Date().toISOString();
+  return {
+    nextPublicFeedId: 2,
+    users: [
+      {
+        id: "bootstrap-admin",
+        name,
+        email,
+        passwordHash: hashPassword(password),
+        role: "admin",
+        feedLimit: 5,
+        createdAt: timestamp,
+      },
+    ],
+    feeds: [
+      {
+        id: "bootstrap-admin-feed",
+        publicId: "1",
+        ownerId: "bootstrap-admin",
+        name: "Primary geofeed",
+        description: "Default geofeed",
+        enabled: true,
+        allowPlatformUrl: true,
+        domain: null,
+        domainVerified: false,
+        domainVerificationToken: null,
+        createdAt: timestamp,
+        updatedAt: timestamp,
+      },
+    ],
+    resources: [],
+    records: [],
+  };
+}
